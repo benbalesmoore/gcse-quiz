@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCSE Syllabus Quiz</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: #f6f7fb; color: #111; }
+    header { background: #111827; color: #fff; padding: 18px 16px; }
+    header h1 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+    header p { margin: 0; opacity: .85; font-size: 13px; }
+    main { max-width: 920px; margin: 0 auto; padding: 16px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.05); padding: 16px; }
+    .row { display: grid; gap: 12px; }
+    .row.cols { grid-template-columns: 1fr; }
+    @media (min-width: 860px) { .row.cols { grid-template-columns: 1.2fr .8fr; } }
+    .controls { display: grid; gap: 10px; }
+    label { font-size: 12px; color: #374151; display: block; margin-bottom: 6px; }
+    select, input[type="number"] {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; font-size: 14px;
+    }
+    button {
+      border: 0; border-radius: 12px; padding: 10px 12px; font-size: 14px; cursor: pointer;
+      background: #111827; color: #fff;
+    }
+    button.secondary { background: #eef2ff; color: #111827; border: 1px solid #c7d2fe; }
+    button.ghost { background: transparent; color: #111827; border: 1px solid #d1d5db; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .pill { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; }
+    .progress { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0%; background: #22c55e; transition: width .2s ease; }
+    .qtitle { font-size: 16px; font-weight: 700; margin: 4px 0 10px; }
+    .meta { font-size: 12px; color: #6b7280; margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .answers { display: grid; gap: 10px; margin-top: 10px; }
+    .answer {
+      border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; background: #fff;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .answer input { margin-top: 3px; }
+    .feedback { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #e5e7eb; background: #f9fafb; }
+    .feedback.ok { border-color: #86efac; background: #f0fdf4; }
+    .feedback.bad { border-color: #fecaca; background: #fef2f2; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .side { display: grid; gap: 12px; }
+    .small { font-size: 12px; color: #6b7280; }
+    .review-item { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid #e5e7eb; background: #f9fafb; }
+    .tag.flag { border-color: #fde68a; background: #fffbeb; }
+    .tag.wrong { border-color: #fecaca; background: #fef2f2; }
+    .tag.right { border-color: #86efac; background: #f0fdf4; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GCSE Syllabus Quiz (Basic)</h1>
+    <p>Edit the question bank in the code to match your exam board + specification.</p>
+  </header>
+
+  <main class="row cols">
+    <section class="card">
+      <div id="setupView">
+        <h2 style="margin:0 0 8px;">Start a quiz</h2>
+        <p class="small" style="margin-top:0;">
+          Pick a subject and topic, choose number of questions, then start.
+        </p>
+
+        <div class="controls">
+          <div>
+            <label for="subjectSel">Subject</label>
+            <select id="subjectSel"></select>
+          </div>
+          <div>
+            <label for="topicSel">Topic</label>
+            <select id="topicSel"></select>
+          </div>
+          <div>
+            <label for="countSel">Number of questions</label>
+            <input id="countSel" type="number" min="1" step="1" value="5" />
+          </div>
+          <div class="actions">
+            <button id="startBtn">Start quiz</button>
+            <button class="secondary" id="shuffleBtn" type="button">Shuffle bank</button>
+          </div>
+
+          <details>
+            <summary class="small">How to add your own GCSE syllabus questions</summary>
+            <div class="small" style="margin-top:10px; line-height:1.5;">
+              In the code, find <span class="mono">QUESTION_BANK</span> and add items like:
+              <div class="mono" style="background:#f3f4f6; padding:10px; border-radius:10px; margin-top:8px;">
+{ subject: "Biology", topic: "Cells", examBoard: "AQA",<br/>
+  q: "Which organelle is the site of aerobic respiration?",<br/>
+  choices: ["Ribosome","Mitochondria","Nucleus","Chloroplast"],<br/>
+  answerIndex: 1, explanation: "Aerobic respiration occurs in mitochondria." }
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div id="quizView" class="hidden">
+        <div class="topbar">
+          <div class="pill" id="statusPill">Q 1 / 1</div>
+          <div class="pill" id="scorePill">Score: 0</div>
+        </div>
+
+        <div class="progress" aria-label="Progress">
+          <div id="progressBar"></div>
+        </div>
+
+        <div class="meta" id="metaLine"></div>
+
+        <div class="qtitle" id="questionText"></div>
+
+        <form id="answerForm">
+          <div class="answers" id="answersBox"></div>
+          <div class="actions">
+            <button type="submit" id="checkBtn">Check answer</button>
+            <button type="button" class="ghost" id="flagBtn">Flag</button>
+            <button type="button" class="secondary" id="nextBtn" disabled>Next</button>
+            <button type="button" class="ghost" id="quitBtn">Quit</button>
+          </div>
+        </form>
+
+        <div id="feedbackBox" class="feedback hidden"></div>
+      </div>
+
+      <div id="resultsView" class="hidden">
+        <h2 style="margin:0 0 8px;">Results</h2>
+        <p id="resultsSummary" class="small" style="margin-top:0;"></p>
+        <div class="actions">
+          <button id="restartBtn">Start another quiz</button>
+        </div>
+        <div id="reviewBox"></div>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <div>
+        <h3 style="margin:0 0 6px;">What this gives you</h3>
+        <ul class="small" style="margin:0; padding-left:18px; line-height:1.6;">
+          <li>Offline quiz site (single HTML file)</li>
+          <li>Question bank grouped by subject/topic</li>
+          <li>Scoring, progress, end review</li>
+          <li>Flag questions for follow-up</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 6px;">Next upgrades (if you want)</h3>
+        <ul class="small" style="margin:0; padding-left:18px; line-height:1.6;">
+          <li>Save progress to LocalStorage</li>
+          <li>Timed mode + difficulty</li>
+          <li>Import questions from a CSV</li>
+          <li>Teacher/admin page to edit bank</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================
+    // 1) EDIT YOUR QUESTION BANK HERE
+    // =========================
+    const QUESTION_BANK = [
+      // Maths (sample)
+      { subject: "Maths", topic: "Algebra", examBoard: "AQA",
+        q: "Simplify: 3x + 5x - 2x",
+        choices: ["6x", "8x", "10x", "x"],
+        answerIndex: 0,
+        explanation: "Combine like terms: (3+5-2)x = 6x."
+      },
+      { subject: "Maths", topic: "Algebra", examBoard: "Edexcel",
+        q: "Solve: 2x + 3 = 11",
+        choices: ["x = 4", "x = 5", "x = 7", "x = 8"],
+        answerIndex: 0,
+        explanation: "2x = 8 so x = 4."
+      },
+      { subject: "Maths", topic: "Geometry", examBoard: "OCR",
+        q: "Sum of angles in a triangle is:",
+        choices: ["90°", "180°", "270°", "360°"],
+        answerIndex: 1,
+        explanation: "Triangle interior angles sum to 180°."
+      },
+
+      // English Language (sample)
+      { subject: "English Language", topic: "Language Devices", examBoard: "AQA",
+        q: "Which is a metaphor?",
+        choices: ["He runs like the wind", "The classroom was a zoo", "Bang! went the door", "It was very cold"],
+        answerIndex: 1,
+        explanation: "A metaphor states something is something else (not 'like'/'as')."
+      },
+
+      // Biology (sample)
+      { subject: "Biology", topic: "Cells", examBoard: "AQA",
+        q: "Which structure controls what enters and leaves the cell?",
+        choices: ["Cell membrane", "Nucleus", "Mitochondria", "Ribosome"],
+        answerIndex: 0,
+        explanation: "The cell membrane regulates transport in and out of the cell."
+      },
+      { subject: "Biology", topic: "Cells", examBoard: "AQA",
+        q: "Where is genetic material found in most animal cells?",
+        choices: ["Cell wall", "Nucleus", "Cytoplasm only", "Ribosomes"],
+        answerIndex: 1,
+        explanation: "DNA is housed in the nucleus (in most animal cells)."
+      },
+
+      // Physics (sample)
+      { subject: "Physics", topic: "Forces", examBoard: "Edexcel",
+        q: "Weight is best described as:",
+        choices: ["Mass × gravitational field strength", "Mass × acceleration", "Force × distance", "Energy per second"],
+        answerIndex: 0,
+        explanation: "Weight W = mg, where g is gravitational field strength."
+      },
+    ];
+
+    // =========================
+    // 2) QUIZ ENGINE (no need to edit)
+    // =========================
+    const $ = (id) => document.getElementById(id);
+
+    const subjectSel = $("subjectSel");
+    const topicSel = $("topicSel");
+    const countSel = $("countSel");
+    const startBtn = $("startBtn");
+    const shuffleBtn = $("shuffleBtn");
+
+    const setupView = $("setupView");
+    const quizView = $("quizView");
+    const resultsView = $("resultsView");
+
+    const statusPill = $("statusPill");
+    const scorePill = $("scorePill");
+    const progressBar = $("progressBar");
+    const metaLine = $("metaLine");
+    const questionText = $("questionText");
+    const answersBox = $("answersBox");
+    const answerForm = $("answerForm");
+    const feedbackBox = $("feedbackBox");
+
+    const checkBtn = $("checkBtn");
+    const nextBtn = $("nextBtn");
+    const flagBtn = $("flagBtn");
+    const quitBtn = $("quitBtn");
+
+    const resultsSummary = $("resultsSummary");
+    const reviewBox = $("reviewBox");
+    const restartBtn = $("restartBtn");
+
+    let bank = [...QUESTION_BANK];
+
+    let quiz = {
+      items: [],
+      index: 0,
+      score: 0,
+      checked: false,
+      flags: new Set(),
+      responses: [] // {chosenIndex, correct, question}
+    };
+
+    function uniqueSorted(arr) {
+      return [...new Set(arr)].sort((a,b) => a.localeCompare(b));
+    }
+
+    function buildSelectors() {
+      const subjects = uniqueSorted(bank.map(q => q.subject));
+      subjectSel.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      // trigger topic fill
+      fillTopics();
+    }
+
+    function fillTopics() {
+      const subject = subjectSel.value;
+      const topics = uniqueSorted(bank.filter(q => q.subject === subject).map(q => q.topic));
+      topicSel.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+
+      // update max count
+      const available = bank.filter(q => q.subject === subject && q.topic === topicSel.value).length;
+      const current = parseInt(countSel.value, 10) || 1;
+      countSel.max = Math.max(1, available);
+      countSel.value = Math.min(Math.max(1, current), Math.max(1, available));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function shuffleInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startQuiz() {
+      const subject = subjectSel.value;
+      const topic = topicSel.value;
+      const pool = bank.filter(q => q.subject === subject && q.topic === topic);
+
+      const desired = Math.max(1, parseInt(countSel.value, 10) || 1);
+      const count = Math.min(desired, pool.length);
+
+      const items = shuffleInPlace([...pool]).slice(0, count);
+
+      quiz = {
+        items,
+        index: 0,
+        score: 0,
+        checked: false,
+        flags: new Set(),
+        responses: []
+      };
+
+      setupView.classList.add("hidden");
+      resultsView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quiz.items[quiz.index];
+      quiz.checked = false;
+      feedbackBox.classList.add("hidden");
+      feedbackBox.textContent = "";
+      feedbackBox.classList.remove("ok", "bad");
+
+      nextBtn.disabled = true;
+      checkBtn.disabled = false;
+
+      const qNo = quiz.index + 1;
+      const total = quiz.items.length;
+
+      statusPill.textContent = `Q ${qNo} / ${total}`;
+      scorePill.textContent = `Score: ${quiz.score}`;
+
+      const pct = Math.round((quiz.index / total) * 100);
+      progressBar.style.width = `${pct}%`;
+
+      metaLine.innerHTML = `
+        <span class="tag">${escapeHtml(q.subject)}</span>
+        <span class="tag">${escapeHtml(q.topic)}</span>
+        <span class="tag">${escapeHtml(q.examBoard || "Exam board")}</span>
+        ${quiz.flags.has(quiz.index) ? `<span class="tag flag">Flagged</span>` : ""}
+      `;
+
+      questionText.textContent = q.q;
+
+      // render choices
+      answersBox.innerHTML = q.choices.map((c, i) => `
+        <label class="answer">
+          <input type="radio" name="choice" value="${i}" />
+          <div>${escapeHtml(c)}</div>
+        </label>
+      `).join("");
+    }
+
+    function getChosenIndex() {
+      const el = answerForm.querySelector('input[name="choice"]:checked');
+      return el ? parseInt(el.value, 10) : null;
+    }
+
+    function checkAnswer(evt) {
+      evt.preventDefault();
+      if (quiz.checked) return;
+
+      const q = quiz.items[quiz.index];
+      const chosen = getChosenIndex();
+
+      if (chosen === null) {
+        feedbackBox.classList.remove("hidden");
+        feedbackBox.classList.add("bad");
+        feedbackBox.textContent = "Pick an answer first.";
+        return;
+      }
+
+      const correct = chosen === q.answerIndex;
+      quiz.checked = true;
+
+      if (correct) quiz.score += 1;
+
+      quiz.responses.push({
+        chosenIndex: chosen,
+        correct,
+        question: q
+      });
+
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.toggle("ok", correct);
+      feedbackBox.classList.toggle("bad", !correct);
+
+      const correctText = q.choices[q.answerIndex];
+      feedbackBox.innerHTML = `
+        <div style="font-weight:700; margin-bottom:6px;">
+          ${correct ? "✅ Correct" : "❌ Not quite"}
+        </div>
+        ${!correct ? `<div class="small">Correct answer: <b>${escapeHtml(correctText)}</b></div>` : ""}
+        ${q.explanation ? `<div class="small" style="margin-top:8px;">${escapeHtml(q.explanation)}</div>` : ""}
+      `;
+
+      nextBtn.disabled = false;
+      checkBtn.disabled = true;
+      scorePill.textContent = `Score: ${quiz.score}`;
+
+      // update progress bar to include checked question
+      const qNo = quiz.index + 1;
+      const total = quiz.items.length;
+      progressBar.style.width = `${Math.round((qNo / total) * 100)}%`;
+    }
+
+    function nextQuestion() {
+      if (!quiz.checked) return;
+
+      if (quiz.index < quiz.items.length - 1) {
+        quiz.index += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function toggleFlag() {
+      if (quiz.flags.has(quiz.index)) quiz.flags.delete(quiz.index);
+      else quiz.flags.add(quiz.index);
+      renderQuestion();
+    }
+
+    function quitQuiz() {
+      showResults(true);
+    }
+
+    function showResults(isQuit = false) {
+      quizView.classList.add("hidden");
+      resultsView.classList.remove("hidden");
+
+      const total = quiz.items.length;
+      const score = quiz.score;
+      const percent = total ? Math.round((score / total) * 100) : 0;
+
+      resultsSummary.textContent =
+        `${isQuit ? "Quiz ended early. " : ""}You scored ${score} / ${total} (${percent}%). ` +
+        `${quiz.flags.size ? `Flagged: ${quiz.flags.size}.` : ""}`;
+
+      // Review
+      reviewBox.innerHTML = "";
+      quiz.responses.forEach((r, idx) => {
+        const q = r.question;
+        const flagged = quiz.flags.has(idx);
+        const chosenText = q.choices[r.chosenIndex] ?? "(no answer)";
+        const correctText = q.choices[q.answerIndex];
+
+        const tags = [
+          flagged ? `<span class="tag flag">Flagged</span>` : "",
+          r.correct ? `<span class="tag right">Correct</span>` : `<span class="tag wrong">Wrong</span>`
+        ].join(" ");
+
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="font-weight:700;">Q${idx + 1}. ${escapeHtml(q.q)}</div>
+            <div>${tags}</div>
+          </div>
+          <div class="small" style="margin-top:6px;">
+            Your answer: <b>${escapeHtml(chosenText)}</b><br/>
+            Correct: <b>${escapeHtml(correctText)}</b>
+          </div>
+          ${q.explanation ? `<div class="small" style="margin-top:6px;">${escapeHtml(q.explanation)}</div>` : ""}
+          <div class="small" style="margin-top:6px;">
+            <span class="tag">${escapeHtml(q.subject)}</span>
+            <span class="tag">${escapeHtml(q.topic)}</span>
+            <span class="tag">${escapeHtml(q.examBoard || "Exam board")}</span>
+          </div>
+        `;
+        reviewBox.appendChild(div);
+      });
+
+      if (quiz.responses.length === 0) {
+        reviewBox.innerHTML = `<p class="small">No answers recorded yet.</p>`;
+      }
+    }
+
+    function restart() {
+      resultsView.classList.add("hidden");
+      quizView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+      fillTopics();
+    }
+
+    // Wire up events
+    subjectSel.addEventListener("change", fillTopics);
+    topicSel.addEventListener("change", fillTopics);
+
+    startBtn.addEventListener("click", startQuiz);
+    shuffleBtn.addEventListener("click", () => {
+      bank = shuffleInPlace(bank);
+      buildSelectors();
+      fillTopics();
+      alert("Shuffled the question bank (order only).");
+    });
+
+    answerForm.addEventListener("submit", checkAnswer);
+    nextBtn.addEventListener("click", nextQuestion);
+    flagBtn.addEventListener("click", toggleFlag);
+    quitBtn.addEventListener("click", quitQuiz);
+    restartBtn.addEventListener("click", restart);
+
+    // Init
+    buildSelectors();
+    fillTopics();
+  </script>
+</body>
+</html>
